@@ -1,0 +1,65 @@
+test_suite:
+  name: "Fuel Protection Test"
+  description: "Test ClimateProtectionSystem fuel protection behavior"
+
+  fixtures:
+    - name: "HVAC Actuator Provider"
+      type: "actuator_provider"
+      signal: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+
+  test_cases:
+    - name: "Low Fuel Shuts Down HVAC"
+      description: "System shuts down HVAC when fuel is critical"
+      steps:
+        - log: "Setting up: Activate HVAC first"
+
+        - inject:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: true
+
+        - wait: 0.5
+
+        - log: "Injecting low fuel level (8% < 10% threshold)"
+
+        - inject:
+            path: "Vehicle.OBD.FuelLevel"
+            value: 8.0
+
+        - wait: 1.5
+
+        - log: "Verifying HVAC was shut down"
+
+        - expect:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: false
+            timeout: 3.0
+
+        - log: "PASS: System shut down HVAC to protect fuel"
+
+    - name: "Normal Fuel No Intervention"
+      description: "System does not shut down HVAC when fuel is adequate"
+      steps:
+        - log: "Activating HVAC"
+
+        - inject:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: true
+
+        - wait: 0.5
+
+        - log: "Injecting normal fuel level (50% > 10% threshold)"
+
+        - inject:
+            path: "Vehicle.OBD.FuelLevel"
+            value: 50.0
+
+        - wait: 1.0
+
+        - log: "Verifying HVAC remains active"
+
+        - expect:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: true
+            timeout: 3.0
+
+        - log: "PASS: HVAC remains active with adequate fuel"

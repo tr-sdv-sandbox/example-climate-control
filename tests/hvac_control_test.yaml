@@ -1,0 +1,39 @@
+test_suite:
+  name: "HVAC Control Test"
+  description: "Test basic HVAC control functionality"
+
+  fixtures:
+    - name: "HVAC Actuator Provider"
+      type: "actuator_provider"
+      signal: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+
+  test_cases:
+    - name: "HVAC Activation"
+      description: "Verify HVAC can be activated"
+      steps:
+        - log: "Setting good battery and fuel conditions"
+
+        - inject:
+            path: "Vehicle.LowVoltageBattery.CurrentVoltage"
+            value: 24.5
+
+        - inject:
+            path: "Vehicle.OBD.FuelLevel"
+            value: 50.0
+
+        - wait: 0.5
+
+        - log: "Activating HVAC"
+
+        - inject:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: true
+
+        - wait: 1.0
+
+        - expect:
+            path: "Vehicle.Cabin.HVAC.IsAirConditioningActive"
+            value: true
+            timeout: 2.0
+
+        - log: "PASS: HVAC activated successfully"

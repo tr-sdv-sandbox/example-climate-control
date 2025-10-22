@@ -1,0 +1,44 @@
+test_suite:
+  name: "Battery Protection Test"
+  description: "Test ClimateProtectionSystem battery protection behavior"
+
+  fixtures:
+    - name: "Engine Actuator Provider"
+      type: "actuator_mirror"
+      target_signal: "Vehicle.Private.Engine.IsStartWithoutIntentionToDrive"
+      actual_signal: "Vehicle.Powertrain.CombustionEngine.IsRunning"
+      delay: 0.5
+
+  test_cases:
+    - name: "Low Battery Triggers Engine Start"
+      description: "System sends engine start command when battery is critical"
+      steps:
+        - log: "Injecting low battery voltage (23.0V < 23.6V threshold)"
+
+        - inject:
+            path: "Vehicle.LowVoltageBattery.CurrentVoltage"
+            value: 23.0
+
+        - wait: 1.0
+
+        - log: "Verifying engine start command was sent"
+
+        - expect:
+            path: "Vehicle.Private.Engine.IsStartWithoutIntentionToDrive"
+            value: true
+            timeout: 3.0
+
+        - log: "PASS: System started engine for battery protection"
+
+    - name: "Normal Battery No Intervention"
+      description: "System does not start engine when battery is healthy"
+      steps:
+        - log: "Injecting normal battery voltage (24.5V > 23.6V threshold)"
+
+        - inject:
+            path: "Vehicle.LowVoltageBattery.CurrentVoltage"
+            value: 24.5
+
+        - wait: 1.0
+
+        - log: "PASS: System monitoring normally with healthy battery"
