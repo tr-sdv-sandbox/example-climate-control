@@ -57,9 +57,48 @@ configure_file(
     COPYONLY
 )
 
-# VSS extensions file is already copied by parent CMakeLists.txt to ${CMAKE_BINARY_DIR}/vss_extensions.json
+# ============================================================================
+# New YamlTestFixture-based test (simplified)
+# ============================================================================
+
+add_executable(climate_control_yaml_fixture_test
+    climate_control_yaml_fixture_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/climate_control.cpp
+)
+
+target_include_directories(climate_control_yaml_fixture_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${SDV_TESTING_INCLUDE_DIR}
+)
+
+target_link_libraries(climate_control_yaml_fixture_test
+    PRIVATE
+        ${SDV_TESTING_LIBRARY}
+        kuksa::cpp
+        GTest::gtest
+        glog::glog
+        absl::status
+        absl::statusor
+        yaml-cpp
+)
+
+# Copy VSS schema to build directory
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../vss_climate_control.json
+    ${CMAKE_BINARY_DIR}/vss_climate_control.json
+    COPYONLY
+)
 
 # Add test to CTest
+add_test(
+    NAME ClimateControlYamlFixtureTests
+    COMMAND climate_control_yaml_fixture_test
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/tests
+)
+
+# VSS extensions file is already copied by parent CMakeLists.txt to ${CMAKE_BINARY_DIR}/vss_extensions.json
+
+# Add original test to CTest
 add_test(
     NAME ClimateControlIntegrationTests
     COMMAND climate_control_integration_test
